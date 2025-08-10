@@ -7,8 +7,8 @@ from .redis_client import RedisClient
 from .config import DEMO_CONFIG, REPUTATION_CONFIG
 
 class DemoDataGenerator:
-    def __init__(self):
-        self.redis_client = RedisClient()
+    def __init__(self, redis_client=None):
+        self.redis_client = redis_client or RedisClient()
         self.demo_posts = {
             "clean": [
                 "Beautiful sunset today! Great weather for hiking and enjoying nature.",

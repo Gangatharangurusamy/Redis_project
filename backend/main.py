@@ -57,11 +57,23 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Global instances
-redis_client = RedisClient()
-content_processor = ContentProcessor()
-demo_generator = DemoDataGenerator()
-ai_manager = AIModelManager()
+# Global instances - Initialize with error handling
+try:
+    redis_client = RedisClient()
+    ai_manager = AIModelManager()
+    print("✅ Redis and AI models initialized successfully")
+except Exception as e:
+    print(f"⚠️  Redis/AI initialization failed: {e}")
+    print("🔄 Falling back to simplified versions...")
+    # Re-import simplified versions if the full stack failed during initialization
+    from .simple_redis import SimpleRedisClient
+    from .simple_ai_models import SimpleAIModelManager
+    redis_client = SimpleRedisClient()
+    ai_manager = SimpleAIModelManager()
+    USING_FULL_STACK = False
+
+content_processor = ContentProcessor(redis_client, ai_manager)
+demo_generator = DemoDataGenerator(redis_client)
 
 # WebSocket connection manager
 class ConnectionManager:

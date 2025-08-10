@@ -8,9 +8,9 @@ from .ai_models import AIModelManager
 from .config import PROCESSING_CONFIG, REPUTATION_CONFIG
 
 class ContentProcessor:
-    def __init__(self):
-        self.redis_client = RedisClient()
-        self.ai_manager = AIModelManager()
+    def __init__(self, redis_client=None, ai_manager=None):
+        self.redis_client = redis_client or RedisClient()
+        self.ai_manager = ai_manager or AIModelManager()
         self.is_running = False
     
     async def submit_content(self, content_data: Dict[str, Any]) -> Dict[str, Any]:
