@@ -394,7 +394,7 @@ def show_content_review():
     with col1:
         content_id = st.text_input("Content ID:", 
                                   value=st.session_state.get("last_content_id", ""),
-                                  placeholder="Enter content ID to check status")
+                                  placeholder="Enter content ID to check status").strip()
     
     with col2:
         st.write("")  # Spacing
@@ -403,7 +403,12 @@ def show_content_review():
 
     if check_status and content_id:
         try:
-            response = requests.get(f"{BACKEND_URL}/api/content/{content_id}/status")
+            # Clean and encode the content ID
+            content_id = content_id.strip()
+            if content_id:
+                import urllib.parse
+                encoded_content_id = urllib.parse.quote(content_id, safe='')
+                response = requests.get(f"{BACKEND_URL}/api/content/{encoded_content_id}/status")
             if response.status_code == 200:
                 status_data = response.json()["data"]
                 

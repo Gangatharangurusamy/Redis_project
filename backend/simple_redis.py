@@ -314,10 +314,19 @@ class SimpleRedisClient:
             score = self.redis.zscore("user_reputation", user_id) or 1000
             violations = self.redis.lrange(f"user_violations:{user_id}", 0, -1)
             
+            parsed_violations = []
+            for v in violations:
+                if v:
+                    try:
+                        parsed_violations.append(json.loads(v))
+                    except (json.JSONDecodeError, TypeError) as e:
+                        print(f"Error parsing violation data: {e}")
+                        continue
+            
             return {
                 "user_id": user_id,
                 "current_score": int(score),
-                "violations": [json.loads(v) for v in violations if v]
+                "violations": parsed_violations
             }
         except Exception as e:
             print(f"Error getting reputation: {e}")
@@ -365,3 +374,21 @@ class SimpleRedisClient:
         except Exception as e:
             print(f"Error subscribing to updates: {e}")
             return None
+
+    async def store_content_vector(self, content_id: str, user_id: str, embedding, content_hash: str):
+        """Store content embedding for similarity search (simplified implementation)"""
+        try:
+            vector_key = f"vector:{content_id}"
+            
+            # For the simplified version, just store metadata without actual vector operations
+            self.redis.hset(vector_key, {
+                "user_id": user_id,
+                "content_hash": content_hash,
+                "timestamp": datetime.utcnow().isoformat(),
+                "vector_length": len(embedding) if hasattr(embedding, '__len__') else 0
+            })
+            
+            return True
+        except Exception as e:
+            print(f"Error storing content vector: {e}")
+            return False
