@@ -86,7 +86,7 @@ This project showcases Redis as more than a cache:
 
 1. **Clone the repository**
    ```bash
-   git clone <your-repo-url>
+   git clone https://github.com/Gangatharangurusamy/Redis_project.git
    cd Redis_project
    ```
 
